@@ -141,6 +141,7 @@ main {
     grid-row: 1 / 2;
     position: relative;
     z-index: 2;
+    min-width: 0;
 }
 
 .canvas-frame {
@@ -150,17 +151,22 @@ main {
     z-index: 2;
     display: flex;
     justify-content: center;
-    align-items: center;margin-top: 40px; /* Skjuter ner lådan så den "flyter" snyggt under kanten */
+    align-items: center;
+    width: 100%;
+    min-width: 0;
+    margin-top: 40px; /* Skjuter ner lådan så den "flyter" snyggt under kanten */
 }
 
 .portal-grid {
     grid-column: 1 / 3;
     grid-row: 2 / 3;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
     gap: 24px;
     position: relative;
     z-index: 2;
+    width: 100%;
+    min-width: 0;
 }
 
 #cyber-canvas {
@@ -235,12 +241,22 @@ main {
     width: 100%;
     max-width: 440px; /* Ökar maxstorleken på dator (tidigare ca 340px) */
     margin: 0 auto;
+    box-sizing: border-box;
+}
+
+#canvas-container {
+    width: 100%;
+    max-width: 100%;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    border-radius: 12px;
 }
 
 #canvas-container canvas {
     display: block;
     border-radius: 12px;
     width: 100% !important;   /* Tvingar canvasen att fylla ut hud-ramen */
+    max-width: 100% !important;
     height: auto !important;
     aspect-ratio: 1 / 1;
 }
@@ -259,14 +275,20 @@ main {
     border-radius: 3px;
     border: 1px solid rgba(0, 240, 255, 0.3);
     pointer-events: none;
+    white-space: nowrap;
+    max-width: calc(100% - 24px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: center;
 }
 
-/* --- PORTAL-KORT --- */
-.portal-card {
+/* --- PORTAL-KORT (utökar .cyber-card) --- */
+.portal-card,
+.cyber-card.portal-card {
     background: var(--bg-card);
     border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 10px;
-    padding: 30px 26px;
+    border-radius: 12px;
+    padding: 30px;
     text-decoration: none;
     color: inherit;
     display: flex;
@@ -275,16 +297,26 @@ main {
     transition: all 0.3s ease;
     position: relative;
     overflow: hidden;
+    width: 100%;
+    min-width: 0;
 }
 
-.portal-card:hover {
+.portal-card:hover,
+.cyber-card.portal-card:hover,
+.cyber-card.portal-card:focus-visible {
     border-color: var(--neon-cyan);
-    background: rgba(24, 28, 42, 0.95);
+    background: rgba(22, 26, 38, 0.92);
     transform: translateY(-4px);
-    box-shadow: 0 10px 25px rgba(0, 240, 255, 0.12);
+    box-shadow: 0 10px 30px rgba(0, 240, 255, 0.14);
 }
 
-.portal-card::before {
+.cyber-card.portal-card:focus-visible {
+    outline: 2px solid var(--neon-cyan);
+    outline-offset: 2px;
+}
+
+.portal-card::before,
+.cyber-card.portal-card::before {
     content: "";
     position: absolute;
     top: 0;
@@ -295,7 +327,9 @@ main {
     transition: background 0.3s;
 }
 
-.portal-card:hover::before {
+.portal-card:hover::before,
+.cyber-card.portal-card:hover::before,
+.cyber-card.portal-card:focus-visible::before {
     background: var(--neon-cyan);
 }
 
@@ -307,17 +341,21 @@ main {
     margin-bottom: 12px;
 }
 
-.portal-card h3 {
+.portal-card h3,
+.cyber-card.portal-card h3 {
     margin: 0 0 10px 0;
     font-size: 1.35rem;
     color: #ffffff;
+    min-height: auto;
 }
 
-.portal-card p {
+.portal-card p,
+.cyber-card.portal-card p {
     color: var(--text-secondary);
     font-size: 0.95rem;
     margin: 0 0 20px 0;
     line-height: 1.5;
+    min-height: auto;
 }
 
 .portal-link-text {
@@ -329,9 +367,14 @@ main {
     gap: 8px;
     font-weight: 600;
     transition: color 0.2s;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    padding-top: 16px;
+    margin-top: auto;
 }
 
-.portal-card:hover .portal-link-text {
+.portal-card:hover .portal-link-text,
+.cyber-card.portal-card:hover .portal-link-text,
+.cyber-card.portal-card:focus-visible .portal-link-text {
     color: var(--neon-cyan);
 }
 
@@ -473,6 +516,8 @@ main {
 }
 
 .code-label {
+    display: inline-block;
+    max-width: 100%;
     font-family: var(--font-mono);
     font-size: 0.72rem;
     color: var(--neon-cyan);
@@ -480,6 +525,9 @@ main {
     padding: 4px 8px;
     border-radius: 3px;
     border: 1px solid rgba(0, 240, 255, 0.2);
+    line-height: 1.4;
+    white-space: normal;
+    overflow-wrap: anywhere;
 }
 
 .cyber-card h3 {
@@ -738,6 +786,36 @@ footer {
     .pricing-section {
         grid-template-columns: 1fr;
     }
+
+    .hero-section {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 36px;
+        margin-bottom: 50px;
+    }
+
+    .hero-left {
+        order: 1;
+        width: 100%;
+    }
+
+    .portal-grid {
+        order: 2;
+        width: 100%;
+    }
+
+    .canvas-frame {
+        order: 3;
+        width: 100%;
+        max-width: 100%;
+        margin: 8px auto 0;
+        transform: none;
+    }
+
+    .canvas-hud-wrapper {
+        max-width: 380px;
+    }
 }
 
 /* ==========================================================================
@@ -779,15 +857,27 @@ html, body {
         letter-spacing: -0.5px;
     }
 
+    main {
+        padding: 36px 0 56px;
+    }
+
     /* Omstrukturera hero-sektionen till flex-column och använd order */
     .hero-section {
         display: flex !important;
         flex-direction: column !important;
-        gap: 40px !important;
+        align-items: stretch !important;
+        gap: 28px !important;
+        margin-bottom: 40px;
     }
 
     .hero-left {
         order: 1;
+        width: 100%;
+    }
+
+    .hero-desc {
+        font-size: 1rem;
+        margin-bottom: 18px;
     }
 
     .portal-grid {
@@ -795,16 +885,40 @@ html, body {
         width: 100%;
         display: flex !important;
         flex-direction: column !important;
-        gap: 20px !important;
+        gap: 18px !important;
+    }
+
+    .cyber-card,
+    .cyber-card.portal-card {
+        padding: 24px 20px;
+    }
+
+    .cyber-card h3,
+    .cyber-card p {
+        min-height: auto;
     }
 
     .canvas-frame {
         order: 3;
-        margin: 20px auto 0 !important;
+        width: 100%;
+        max-width: 100%;
+        margin: 4px auto 0 !important;
         transform: none !important;
     }
 
+    .canvas-hud-wrapper {
+        width: 100%;
+        max-width: 340px;
+        padding: 8px;
+    }
+
+    #canvas-container {
+        width: 100%;
+        max-width: 100%;
+    }
+
     #canvas-container canvas {
+        width: 100% !important;
         max-width: 100% !important;
         height: auto !important;
     }
@@ -959,5 +1073,23 @@ html, body {
     .rate-figure {
         font-size: 2.1rem !important;
         white-space: nowrap !important;
+    }
+}
+
+@media (max-width: 480px) {
+    .cyber-card,
+    .cyber-card.portal-card {
+        padding: 20px 18px;
+    }
+
+    .canvas-hud-wrapper {
+        max-width: 100%;
+    }
+
+    .canvas-caption {
+        bottom: 12px;
+        font-size: 0.64rem;
+        letter-spacing: 1px;
+        padding: 3px 8px;
     }
 }

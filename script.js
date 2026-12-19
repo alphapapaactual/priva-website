@@ -18,13 +18,29 @@ console.log(
    ========================================================================== */
 let t = 0;
 
+function getReactorSize(container) {
+    const available = Math.floor(container.clientWidth);
+    if (!available || available <= 0) return 420;
+    return Math.max(220, Math.min(420, available));
+}
+
 function setup() {
     const container = document.getElementById("canvas-container");
     if (!container) return;
 
-    // Öka intern render-yta till 420x420 för skarpare visning på desktop
-    const cnv = createCanvas(420, 420);
+    const size = getReactorSize(container);
+    const cnv = createCanvas(size, size);
     cnv.parent(container);
+}
+
+function windowResized() {
+    const container = document.getElementById("canvas-container");
+    if (!container) return;
+
+    const nextSize = getReactorSize(container);
+    if (nextSize !== width || nextSize !== height) {
+        resizeCanvas(nextSize, nextSize);
+    }
 }
 
 function draw() {
@@ -33,8 +49,8 @@ function draw() {
 
     background(0);
     push();
-    // Skala för att matcha 420px-ytan perfekt mot originalformeln (baserad på 400)
-    scale(420 / 400);
+    // Skala dynamiskt mot originalformeln (baserad på 400x400) för skarp och centrerad visning
+    scale(width / 400);
     stroke(255);
     strokeWeight(2);
 

@@ -12,14 +12,29 @@
     const mouse = { x: null, y: null, radius: 140 };
 
     function resize() {
-        width = canvas.width = container.offsetWidth;
-        height = canvas.height = container.offsetHeight;
+        const nextWidth = container.offsetWidth;
+        const nextHeight = container.offsetHeight;
+        if (nextWidth === width && nextHeight === height) return false;
+        width = canvas.width = nextWidth;
+        height = canvas.height = nextHeight;
+        return true;
     }
 
-    window.addEventListener('resize', () => {
-        resize();
-        initNodes();
-    });
+    function syncSize() {
+        if (resize()) {
+            initNodes();
+        }
+    }
+
+    window.addEventListener('resize', syncSize);
+    window.addEventListener('load', syncSize);
+
+    if (typeof ResizeObserver !== 'undefined') {
+        const resizeObserver = new ResizeObserver(() => {
+            syncSize();
+        });
+        resizeObserver.observe(container);
+    }
 
     container.addEventListener('mousemove', (e) => {
         const rect = container.getBoundingClientRect();
